@@ -7,6 +7,7 @@ export interface ExtensionConfig extends StyleEngineConfig {
   enabled: boolean;
   displayMode: DisplayMode;
   maxChangeSize: number;
+  resetOnFileChange: boolean;
 }
 
 export function readConfiguration(): ExtensionConfig {
@@ -17,6 +18,7 @@ export function readConfiguration(): ExtensionConfig {
     displayMode: config.get<DisplayMode>("displayMode", "statusBar"),
     pointsPerChar: config.get("pointsPerChar", 1),
     deletePenaltyPerChar: config.get("deletePenaltyPerChar", 2),
-    maxChangeSize: config.get("maxChangeSize", 120)
+    maxChangeSize: config.get("maxChangeSize", 120),
+    resetOnFileChange: config.get("resetOnFileChange", false),
   };
 }

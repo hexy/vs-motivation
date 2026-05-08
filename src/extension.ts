@@ -9,14 +9,14 @@ export function activate(context: vscode.ExtensionContext): void {
   const session = new SessionState();
   const presenter = new StatusBarPresenter();
 
-  const updateView = () => presenter.show(session.get());
+  const updateView = () => presenter.show(session.get(), session.enabled);
 
   context.subscriptions.push(
     presenter,
     vscode.workspace.onDidChangeTextDocument((event) => {
       const config = readConfiguration();
 
-      if (!config.enabled || event.document !== vscode.window.activeTextEditor?.document) {
+      if (!session.enabled || !config.enabled || event.document !== vscode.window.activeTextEditor?.document) {
         return;
       }
 
@@ -30,13 +30,24 @@ export function activate(context: vscode.ExtensionContext): void {
 
       updateView();
     }),
+    vscode.window.onDidChangeActiveTextEditor(() => {
+      const config = readConfiguration();
+      if (config.resetOnFileChange) {
+        session.reset(config);
+        updateView();
+      }
+    }),
     vscode.commands.registerCommand("vsMotivation.resetStyle", () => {
       const config = readConfiguration();
-      session.set(applyStyleAction(session.get(), { type: "reset" }, config));
+      session.reset(config);
       updateView();
     }),
     vscode.commands.registerCommand("vsMotivation.toggle", () => {
-      void vscode.window.showInformationMessage("VS Motivation toggle is reserved for the next implementation pass.");
+      const enabled = session.toggle();
+      updateView();
+      void vscode.window.showInformationMessage(
+        enabled ? "VS Motivation enabled" : "VS Motivation disabled"
+      );
     }),
     vscode.commands.registerCommand("vsMotivation.showStats", () => {
       const state = session.get();

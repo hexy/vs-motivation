@@ -1,8 +1,9 @@
 import { describe, it, expect } from "vitest";
 import { classifyTextChange } from "../vscode/changeClassifier";
+import type * as vscode from "vscode";
 
-function makeChange(text: string, rangeLength: number): { text: string; rangeLength: number } {
-  return { text, rangeLength };
+function makeChange(text: string, rangeLength: number): Pick<vscode.TextDocumentContentChangeEvent, "text" | "rangeLength" | "range" | "rangeOffset"> {
+  return { text, rangeLength, range: {} as any, rangeOffset: 0 };
 }
 
 describe("classifyTextChange", () => {

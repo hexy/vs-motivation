@@ -63,6 +63,11 @@
           "default": 120,
           "minimum": 1,
           "description": "Maximum size of a single editor change that affects style points."
+        },
+        "vsMotivation.resetOnFileChange": {
+          "type": "boolean",
+          "default": false,
+          "description": "Reset style rank when switching to a different file."
         }
       }
     }
