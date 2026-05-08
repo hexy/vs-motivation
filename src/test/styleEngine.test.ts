@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { applyStyleAction, initialStyleState, type StyleAction } from "../domain/styleEngine";
+import { applyStyleAction, applyDecay, initialStyleState, type StyleAction } from "../domain/styleEngine";
 import type { StyleEngineConfig } from "../domain/styleEngine";
 
 const defaultConfig: StyleEngineConfig = {
@@ -141,6 +141,65 @@ describe("applyStyleAction", () => {
       const after = Date.now();
       expect(state.lastActionAt).toBeGreaterThanOrEqual(before);
       expect(state.lastActionAt).toBeLessThanOrEqual(after);
+    });
+  });
+
+  describe("applyDecay", () => {
+    const decayConfig: StyleEngineConfig = {
+      pointsPerChar: 1,
+      deletePenaltyPerChar: 2,
+      maxPoints: 0,
+      decay: { enabled: true, idleDelay: 100, tickInterval: 50, pointsPerTick: 1, comboPerTick: 1 },
+    };
+
+    it("does not decay before idleDelay", () => {
+      const start = { points: 100, rank: "B" as const, combo: 5, lastActionAt: 0 };
+      const state = applyDecay(start, decayConfig, 50);
+      expect(state).toEqual(start);
+    });
+
+    it("decays points and combo after idleDelay", () => {
+      const start = { points: 100, rank: "B" as const, combo: 5, lastActionAt: 0 };
+      const state = applyDecay(start, decayConfig, 250);
+      expect(state.points).toBe(97);
+      expect(state.combo).toBe(2);
+    });
+
+    it("does not go below 0", () => {
+      const start = { points: 1, rank: "D" as const, combo: 0, lastActionAt: 0 };
+      const state = applyDecay(start, decayConfig, 500);
+      expect(state.points).toBe(0);
+      expect(state.combo).toBe(0);
+    });
+
+    it("preserves lastActionAt so decay accumulates", () => {
+      const start = { points: 100, rank: "B" as const, combo: 5, lastActionAt: 0 };
+      const state = applyDecay(start, decayConfig, 300);
+      expect(state.lastActionAt).toBe(0);
+    });
+
+    it("is a no-op when decay is disabled", () => {
+      const noDecay: StyleEngineConfig = { ...decayConfig, decay: { ...decayConfig.decay!, enabled: false } };
+      const start = { points: 100, rank: "B" as const, combo: 5, lastActionAt: 0 };
+      const state = applyDecay(start, noDecay, 9999);
+      expect(state).toEqual(start);
+    });
+
+    it("is a no-op when decay config is undefined", () => {
+      const noDecay: StyleEngineConfig = { pointsPerChar: 1, deletePenaltyPerChar: 2, maxPoints: 0 };
+      const start = { points: 100, rank: "B" as const, combo: 5, lastActionAt: 0 };
+      const state = applyDecay(start, noDecay, 9999);
+      expect(state).toEqual(start);
+    });
+
+    it("recalculates rank when points drop below threshold", () => {
+      const start = { points: 55, rank: "C" as const, combo: 3, lastActionAt: 0 };
+      const state = applyDecay(start, decayConfig, 200);
+      expect(state.points).toBe(53);
+      expect(state.rank).toBe("C");
+      const state2 = applyDecay(start, decayConfig, 600);
+      expect(state2.points).toBe(45);
+      expect(state2.rank).toBe("D");
     });
   });
 });

@@ -1,11 +1,17 @@
 {
   "vsMotivation.enabled": true,
-  "vsMotivation.displayMode": "both",
+  "vsMotivation.displayMode": "full",
   "vsMotivation.pointsPerChar": 1,
   "vsMotivation.deletePenaltyPerChar": 2,
   "vsMotivation.maxChangeSize": 120,
   "vsMotivation.resetOnFileChange": false,
   "vsMotivation.maxPoints": 0,
+  "vsMotivation.editorDecoration": true,
+  "vsMotivation.decay.enabled": true,
+  "vsMotivation.decay.idleDelay": 5000,
+  "vsMotivation.decay.tickInterval": 1000,
+  "vsMotivation.decay.pointsPerTick": 1,
+  "vsMotivation.decay.comboPerTick": 1,
   "vsMotivation.rankThresholds": {
     "D": 0,
     "C": 50,

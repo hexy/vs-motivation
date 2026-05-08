@@ -1,14 +1,25 @@
 import * as vscode from "vscode";
-import type { StyleEngineConfig } from "../domain/styleEngine";
+import type { StyleEngineConfig, DecayConfig } from "../domain/styleEngine";
 import { parseRankThresholds, defaultRankTable } from "../domain/rankTable";
 
-export type DisplayMode = "statusBar" | "hud" | "both";
+export type DisplayMode = "statusBar" | "hud" | "both" | "full";
 
 export interface ExtensionConfig extends StyleEngineConfig {
   enabled: boolean;
   displayMode: DisplayMode;
   maxChangeSize: number;
   resetOnFileChange: boolean;
+  editorDecoration: boolean;
+}
+
+function readDecayConfig(config: vscode.WorkspaceConfiguration): DecayConfig {
+  return {
+    enabled: config.get("decay.enabled", false),
+    idleDelay: config.get("decay.idleDelay", 5000),
+    tickInterval: config.get("decay.tickInterval", 1000),
+    pointsPerTick: config.get("decay.pointsPerTick", 1),
+    comboPerTick: config.get("decay.comboPerTick", 1),
+  };
 }
 
 export function readConfiguration(): ExtensionConfig {
@@ -28,5 +39,7 @@ export function readConfiguration(): ExtensionConfig {
     resetOnFileChange: config.get("resetOnFileChange", false),
     maxPoints: config.get("maxPoints", 0),
     rankThresholds,
+    decay: readDecayConfig(config),
+    editorDecoration: config.get("editorDecoration", false),
   };
 }

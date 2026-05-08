@@ -13,11 +13,20 @@ export interface StyleState {
   lastActionAt: number;
 }
 
+export interface DecayConfig {
+  enabled: boolean;
+  idleDelay: number;
+  tickInterval: number;
+  pointsPerTick: number;
+  comboPerTick: number;
+}
+
 export interface StyleEngineConfig {
   pointsPerChar: number;
   deletePenaltyPerChar: number;
   maxPoints: number;
   rankThresholds?: RankThreshold[];
+  decay?: DecayConfig;
 }
 
 export const initialStyleState: StyleState = {
@@ -47,6 +56,31 @@ export function applyStyleAction(
     rank: rankForPoints(points, table),
     combo: action.type === "delete" ? 0 : state.combo + 1,
     lastActionAt: now
+  };
+}
+
+export function applyDecay(
+  state: StyleState,
+  config: StyleEngineConfig,
+  now = Date.now()
+): StyleState {
+  const decay = config.decay;
+  if (!decay || !decay.enabled) return state;
+
+  const idleTime = now - state.lastActionAt;
+  if (idleTime < decay.idleDelay) return state;
+
+  const ticks = Math.floor((idleTime - decay.idleDelay) / decay.tickInterval);
+  if (ticks <= 0) return state;
+
+  const points = Math.max(0, state.points - ticks * decay.pointsPerTick);
+  const combo = Math.max(0, state.combo - ticks * decay.comboPerTick);
+
+  return {
+    points,
+    rank: rankForPoints(points, config.rankThresholds ?? defaultRankTable),
+    combo,
+    lastActionAt: state.lastActionAt,
   };
 }
 

@@ -2,7 +2,7 @@
   "name": "vs-motivation",
   "displayName": "VS Motivation",
   "description": "Devil May Cry-style typing rank feedback for VS Code.",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "publisher": "vs-motivation",
   "repository": {
     "type": "git",
@@ -46,10 +46,11 @@
           "enum": [
             "statusBar",
             "hud",
-            "both"
+            "both",
+            "full"
           ],
           "default": "statusBar",
-          "description": "Where to show style feedback."
+          "description": "Where to show style feedback. 'full' enables all: statusBar, HUD, editor decorations."
         },
         "vsMotivation.pointsPerChar": {
           "type": "number",
@@ -92,6 +93,40 @@
             "SSS": 1000
           },
           "description": "Points required for each style rank. Example: {\"D\":0,\"C\":50,\"B\":120,\"A\":250,\"S\":450,\"SS\":700,\"SSS\":1000}"
+        },
+        "vsMotivation.editorDecoration": {
+          "type": "boolean",
+          "default": false,
+          "description": "Highlight the current line with rank color."
+        },
+        "vsMotivation.decay.enabled": {
+          "type": "boolean",
+          "default": false,
+          "description": "Enable gradual decay of points and combo while idle."
+        },
+        "vsMotivation.decay.idleDelay": {
+          "type": "number",
+          "default": 5000,
+          "minimum": 100,
+          "description": "Idle time (ms) before decay starts."
+        },
+        "vsMotivation.decay.tickInterval": {
+          "type": "number",
+          "default": 1000,
+          "minimum": 100,
+          "description": "Interval (ms) between decay ticks."
+        },
+        "vsMotivation.decay.pointsPerTick": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "description": "Points lost per decay tick."
+        },
+        "vsMotivation.decay.comboPerTick": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "description": "Combo lost per decay tick."
         }
       }
     }
