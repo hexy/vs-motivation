@@ -2,7 +2,7 @@
   "name": "vs-motivation",
   "displayName": "VS Motivation",
   "description": "Devil May Cry-style typing rank feedback for VS Code.",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "publisher": "vs-motivation",
   "repository": {
     "type": "git",

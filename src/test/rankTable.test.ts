@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { rankForPoints, defaultRankTable, parseRankThresholds, type StyleRank } from "../domain/rankTable";
+import { rankForPoints, defaultRankTable, parseRankThresholds, computeProgress, type StyleRank } from "../domain/rankTable";
 
 describe("rankForPoints with default table", () => {
   it.each(defaultRankTable)("returns $rank for $minPoints points", ({ rank, minPoints }: { rank: StyleRank; minPoints: number }) => {
@@ -75,5 +75,33 @@ describe("parseRankThresholds", () => {
   it("filters out unknown rank keys", () => {
     const result = parseRankThresholds({ D: 0, X: 999 } as Record<string, number>);
     expect(result).toEqual([{ rank: "D", minPoints: 0 }]);
+  });
+});
+
+describe("computeProgress", () => {
+  const table = [
+    { rank: "D" as const, minPoints: 0 },
+    { rank: "C" as const, minPoints: 50 },
+    { rank: "B" as const, minPoints: 120 },
+  ];
+
+  it("returns 0 at the start of current rank", () => {
+    expect(computeProgress(0, "D", table)).toBe(0);
+  });
+
+  it("returns 50 at halfway through current rank", () => {
+    expect(computeProgress(25, "D", table)).toBe(50);
+  });
+
+  it("returns 100 at the threshold of next rank", () => {
+    expect(computeProgress(50, "D", table)).toBe(100);
+  });
+
+  it("returns 100 for max rank", () => {
+    expect(computeProgress(200, "B", table)).toBe(100);
+  });
+
+  it("clamps above 100", () => {
+    expect(computeProgress(200, "C", table)).toBe(100);
   });
 });

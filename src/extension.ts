@@ -3,16 +3,44 @@ import { readConfiguration } from "./config/configuration";
 import { applyStyleAction } from "./domain/styleEngine";
 import { SessionState } from "./state/sessionState";
 import { StatusBarPresenter } from "./ui/statusBarPresenter";
+import { HudPresenter } from "./ui/hudPresenter";
 import { classifyTextChange } from "./vscode/changeClassifier";
+import type { StylePresenter } from "./ui/stylePresenter";
+import { defaultRankTable } from "./domain/rankTable";
 
 export function activate(context: vscode.ExtensionContext): void {
   const session = new SessionState();
-  const presenter = new StatusBarPresenter();
+  const presenters: StylePresenter[] = [];
 
-  const updateView = () => presenter.show(session.get(), session.enabled);
+  function applyDisplayMode(): void {
+    presenters.forEach((p) => p.dispose());
+    presenters.length = 0;
+
+    const config = readConfiguration();
+
+    if (config.displayMode === "statusBar" || config.displayMode === "both") {
+      presenters.push(new StatusBarPresenter());
+    }
+    if (config.displayMode === "hud" || config.displayMode === "both") {
+      const hud = new HudPresenter(
+        context,
+        () => readConfiguration().rankThresholds ?? defaultRankTable,
+        () => applyDisplayMode()
+      );
+      presenters.push(hud);
+    }
+  }
+
+  const updateView = () => {
+    const state = session.get();
+    const enabled = session.enabled;
+    presenters.forEach((p) => p.show(state, enabled));
+  };
+
+  applyDisplayMode();
 
   context.subscriptions.push(
-    presenter,
+    ...presenters,
     vscode.workspace.onDidChangeTextDocument((event) => {
       const config = readConfiguration();
 
