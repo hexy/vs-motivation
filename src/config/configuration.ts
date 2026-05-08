@@ -20,5 +20,6 @@ export function readConfiguration(): ExtensionConfig {
     deletePenaltyPerChar: config.get("deletePenaltyPerChar", 2),
     maxChangeSize: config.get("maxChangeSize", 120),
     resetOnFileChange: config.get("resetOnFileChange", false),
+    maxPoints: config.get("maxPoints", 0),
   };
 }

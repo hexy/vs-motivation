@@ -68,6 +68,12 @@
           "type": "boolean",
           "default": false,
           "description": "Reset style rank when switching to a different file."
+        },
+        "vsMotivation.maxPoints": {
+          "type": "number",
+          "default": 0,
+          "minimum": 0,
+          "description": "Maximum style points (0 = unlimited)."
         }
       }
     }

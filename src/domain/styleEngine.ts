@@ -16,6 +16,7 @@ export interface StyleState {
 export interface StyleEngineConfig {
   pointsPerChar: number;
   deletePenaltyPerChar: number;
+  maxPoints: number;
 }
 
 export const initialStyleState: StyleState = {
@@ -36,7 +37,8 @@ export function applyStyleAction(
   }
 
   const delta = getPointDelta(action, config);
-  const points = Math.max(0, state.points + delta);
+  const rawPoints = Math.max(0, state.points + delta);
+  const points = config.maxPoints > 0 ? Math.min(rawPoints, config.maxPoints) : rawPoints;
 
   return {
     points,

@@ -5,6 +5,7 @@ import type { StyleEngineConfig } from "../domain/styleEngine";
 const defaultConfig: StyleEngineConfig = {
   pointsPerChar: 1,
   deletePenaltyPerChar: 2,
+  maxPoints: 0,
 };
 
 describe("applyStyleAction", () => {
@@ -27,7 +28,7 @@ describe("applyStyleAction", () => {
     });
 
     it("adds points with custom pointsPerChar", () => {
-      const config: StyleEngineConfig = { pointsPerChar: 3, deletePenaltyPerChar: 2 };
+      const config: StyleEngineConfig = { pointsPerChar: 3, deletePenaltyPerChar: 2, maxPoints: 0 };
       const state = applyStyleAction(initialStyleState, { type: "input", charCount: 5 }, config);
       expect(state.points).toBe(15);
     });
@@ -57,7 +58,7 @@ describe("applyStyleAction", () => {
     });
 
     it("uses custom deletePenaltyPerChar", () => {
-      const config: StyleEngineConfig = { pointsPerChar: 1, deletePenaltyPerChar: 5 };
+      const config: StyleEngineConfig = { pointsPerChar: 1, deletePenaltyPerChar: 5, maxPoints: 0 };
       const start = { ...initialStyleState, points: 100, rank: "B" as const, combo: 5 };
       const state = applyStyleAction(start, { type: "delete", charCount: 2 }, config);
       expect(state.points).toBe(90);
@@ -95,6 +96,19 @@ describe("applyStyleAction", () => {
     it("does not go below 0", () => {
       const state = applyStyleAction(initialStyleState, { type: "replace", inserted: 1, deleted: 10 }, defaultConfig);
       expect(state.points).toBe(0);
+    });
+  });
+
+  describe("maxPoints", () => {
+    it("caps points at the configured maximum", () => {
+      const capped: StyleEngineConfig = { pointsPerChar: 10, deletePenaltyPerChar: 2, maxPoints: 50 };
+      const state = applyStyleAction(initialStyleState, { type: "input", charCount: 100 }, capped);
+      expect(state.points).toBe(50);
+    });
+
+    it("does not cap when maxPoints is 0", () => {
+      const state = applyStyleAction(initialStyleState, { type: "input", charCount: 100 }, defaultConfig);
+      expect(state.points).toBe(100);
     });
   });
 
