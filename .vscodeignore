@@ -1,0 +1,14 @@
+.vscode/**
+.vscode-test/**
+.git/**
+.gitignore
+node_modules/**
+src/**
+tsconfig.json
+vitest.config.*
+pnpm-lock.yaml
+first.txt
+docs/**
+out/test/**
+out/**/*.test.js
+out/**/*.test.js.map
