@@ -1,0 +1,18 @@
+{
+  "vsMotivation.enabled": true,
+  "vsMotivation.displayMode": "both",
+  "vsMotivation.pointsPerChar": 1,
+  "vsMotivation.deletePenaltyPerChar": 2,
+  "vsMotivation.maxChangeSize": 120,
+  "vsMotivation.resetOnFileChange": false,
+  "vsMotivation.maxPoints": 0,
+  "vsMotivation.rankThresholds": {
+    "D": 0,
+    "C": 50,
+    "B": 120,
+    "A": 250,
+    "S": 450,
+    "SS": 700,
+    "SSS": 1000
+  }
+}
