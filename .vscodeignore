@@ -12,3 +12,4 @@ docs/**
 out/test/**
 out/**/*.test.js
 out/**/*.test.js.map
+test.txt

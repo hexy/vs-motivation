@@ -1,8 +1,10 @@
-# План Архитектуры VS Code Style Rank
+# Архитектура VS Code Style Rank (v0.4)
+
+> Статус: реализовано. См. тег `v0.4`.
 
 ## Цель
 
-Создать VS Code extension на TypeScript, который отслеживает изменения текста в активных редакторах, начисляет `stylePoints`, вычисляет `styleRank` по шкале до `SSS` и отображает результат в интерфейсе VS Code.
+VS Code extension на TypeScript, который отслеживает изменения текста в активных редакторах, начисляет `stylePoints`, вычисляет `styleRank` по шкале до `SSS` и отображает результат в интерфейсе VS Code.
 
 Исходное требование находится в [`../first.txt`](../first.txt):
 
@@ -27,10 +29,13 @@
 - [`src/vscode/changeClassifier.ts`](../src/vscode/changeClassifier.ts) - классификация изменений VS Code: ввод, удаление, замена, paste.
 - [`src/state/sessionState.ts`](../src/state/sessionState.ts) - состояние текущей style-сессии.
 - [`src/ui/statusBarPresenter.ts`](../src/ui/statusBarPresenter.ts) - MVP-отображение в Status Bar.
-- [`src/ui/hudPresenter.ts`](../src/ui/hudPresenter.ts) - будущий HUD/оверлей, можно оставить stub-интерфейсом на первом этапе.
+- [`src/ui/hudPresenter.ts`](../src/ui/hudPresenter.ts) - Webview Panel HUD с CSS-анимациями (ViewColumn.Beside).
 - [`src/ui/stylePresenter.ts`](../src/ui/stylePresenter.ts) - общий интерфейс слоя отображения.
-- [`src/config/configuration.ts`](../src/config/configuration.ts) - чтение настроек.
-- [`src/test/styleEngine.test.ts`](../src/test/styleEngine.test.ts) - тесты рангов и начисления.
+- [`src/ui/editorDecorationPresenter.ts`](../src/ui/editorDecorationPresenter.ts) - подсветка текущей строки цветом ранга.
+- [`src/config/configuration.ts`](../src/config/configuration.ts) - чтение настроек, включая decay и кастомные пороги рангов.
+- [`src/test/styleEngine.test.ts`](../src/test/styleEngine.test.ts) - тесты рангов, начисления, decay.
+- [`src/test/rankTable.test.ts`](../src/test/rankTable.test.ts) - тесты таблицы рангов, парсинг кастомных порогов, прогресс.
+- [`src/test/changeClassifier.test.ts`](../src/test/changeClassifier.test.ts) - тесты классификации изменений.
 
 ## Архитектурная Идея
 
@@ -126,16 +131,22 @@ interface StylePresenter {
 
 ## Настройки Расширения
 
-Добавить contribution settings в [`package.json`](../package.json):
+Настройки в [`package.json`](../package.json):
 
 - `vsMotivation.enabled`: включает/выключает подсчет.
-- `vsMotivation.displayMode`: `statusBar`, `hud`, `both`.
+- `vsMotivation.displayMode`: `statusBar`, `hud`, `both`, `full`.
 - `vsMotivation.pointsPerChar`: очки за ввод.
 - `vsMotivation.deletePenaltyPerChar`: штраф за удаление.
 - `vsMotivation.maxPoints`: лимит очков или `0` без лимита.
 - `vsMotivation.maxChangeSize`: лимит символов для одного изменения.
-- `vsMotivation.decay.enabled`: включить постепенное спадание комбо/очков.
+- `vsMotivation.decay.enabled`: постепенное спадание комбо/очков.
+- `vsMotivation.decay.idleDelay`: время бездействия до спада.
+- `vsMotivation.decay.tickInterval`: интервал тика спада.
+- `vsMotivation.decay.pointsPerTick`: очков за тик спада.
+- `vsMotivation.decay.comboPerTick`: комбо за тик спада.
 - `vsMotivation.resetOnFileChange`: сброс при смене файла.
+- `vsMotivation.editorDecoration`: подсветка строки цветом ранга.
+- `vsMotivation.rankThresholds`: кастомные пороги для рангов.
 
 ## Команды
 
@@ -145,17 +156,20 @@ interface StylePresenter {
 - `vsMotivation.toggle` - включить/выключить расширение.
 - `vsMotivation.showStats` - показать текущее состояние.
 
-## Реализационные Этапы
+## Реализованные Этапы
 
-1. Создать минимальный TypeScript VS Code extension scaffold.
-2. Реализовать `rankTable` и `styleEngine` как чистую доменную логику.
-3. Покрыть `styleEngine` тестами: ввод, удаление, замена, нижняя граница `0`, достижение `SSS`.
-4. Подключить `onDidChangeTextDocument` и `changeClassifier`.
-5. Реализовать `StatusBarPresenter` и связать его с состоянием.
-6. Добавить команды `reset`, `toggle`, `showStats`.
-7. Добавить настройки в `package.json` и чтение через `workspace.getConfiguration`.
-8. Заложить `StylePresenter` и `PresenterRouter`, чтобы `hudPresenter` можно было добавить вторым этапом.
-9. После MVP реализовать HUD: Webview-based отображение ранга, очков, анимаций и цветовой шкалы.
+1. ✅ Создать минимальный TypeScript VS Code extension scaffold.
+2. ✅ Реализовать `rankTable` и `styleEngine` как чистую доменную логику.
+3. ✅ Покрыть `styleEngine` тестами: ввод, удаление, замена, нижняя граница `0`, достижение `SSS`.
+4. ✅ Подключить `onDidChangeTextDocument` и `changeClassifier`.
+5. ✅ Реализовать `StatusBarPresenter` и связать его с состоянием.
+6. ✅ Добавить команды `reset`, `toggle`, `showStats`.
+7. ✅ Добавить настройки в `package.json` и чтение через `workspace.getConfiguration`.
+8. ✅ Заложить `StylePresenter` и Presenter Router.
+9. ✅ Реализовать HUD: Webview Panel (ViewColumn.Beside) с CSS-анимациями.
+10. ✅ Добавить decay-систему (спадание очков/комбо при простое).
+11. ✅ Добавить editor decorations (подсветка строки цветом ранга).
+12. ✅ Кастомные пороги рангов через `rankThresholds`.
 
 ## Риски И Решения
 
