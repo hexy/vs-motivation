@@ -1,0 +1,78 @@
+{
+  "name": "vs-motivation",
+  "displayName": "VS Motivation",
+  "description": "Devil May Cry-style typing rank feedback for VS Code.",
+  "version": "0.0.1",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "activationEvents": [
+    "onStartupFinished"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "commands": [
+      {
+        "command": "vsMotivation.resetStyle",
+        "title": "VS Motivation: Reset Style"
+      },
+      {
+        "command": "vsMotivation.toggle",
+        "title": "VS Motivation: Toggle"
+      },
+      {
+        "command": "vsMotivation.showStats",
+        "title": "VS Motivation: Show Stats"
+      }
+    ],
+    "configuration": {
+      "title": "VS Motivation",
+      "properties": {
+        "vsMotivation.enabled": {
+          "type": "boolean",
+          "default": true,
+          "description": "Enable style rank tracking."
+        },
+        "vsMotivation.displayMode": {
+          "type": "string",
+          "enum": [
+            "statusBar",
+            "hud",
+            "both"
+          ],
+          "default": "statusBar",
+          "description": "Where to show style feedback."
+        },
+        "vsMotivation.pointsPerChar": {
+          "type": "number",
+          "default": 1,
+          "minimum": 0,
+          "description": "Points awarded per inserted character."
+        },
+        "vsMotivation.deletePenaltyPerChar": {
+          "type": "number",
+          "default": 2,
+          "minimum": 0,
+          "description": "Points removed per deleted character."
+        },
+        "vsMotivation.maxChangeSize": {
+          "type": "number",
+          "default": 120,
+          "minimum": 1,
+          "description": "Maximum size of a single editor change that affects style points."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./"
+  },
+  "devDependencies": {
+    "@types/vscode": "^1.90.0",
+    "typescript": "^5.4.5"
+  }
+}
