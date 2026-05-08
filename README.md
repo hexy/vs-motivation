@@ -9,7 +9,8 @@ VS Code extension that shows Devil May Cry-style typing rank feedback while you 
 - **Custom rank thresholds** — configure points required per rank
 - **HUD overlay** — Webview Panel (ViewColumn.Beside) with CSS animations (pop, glow, progress bar)
 - **Editor decoration** — current line highlighted with rank color
-- **Decay system** — points and combo gradually decrease while idle
+- **Progressive decay** — idle decay rate scales with rank: D=-1/s, C=-2/s, B=-3/s ... SSS=-7/s
+- **Smooth HUD updates** — decay ticks every 0.5s for visible progress
 - **Configurable** — points per char, delete penalty, max points, and more
 
 ## Commands
@@ -30,5 +31,7 @@ All settings are under `vsMotivation.*`. Key options:
 | `deletePenaltyPerChar` | `2` | Points lost per deleted character |
 | `maxPoints` | `0` | Point cap (`0` = unlimited) |
 | `rankThresholds` | `{D:0, C:50, ...}` | Points required per rank |
-| `decay.enabled` | `false` | Enable idle decay |
+| `decay.enabled` | `false` | Progressive idle decay (rate = rank level × ratePerSec) |
+| `decay.ratePerSec` | `1` | Base decay pts/s at rank D (×2 at C, ×3 at B … ×7 at SSS) |
+| `decay.tickInterval` | `500` | Decay tick interval in ms |
 | `editorDecoration` | `false` | Highlight current line with rank color |

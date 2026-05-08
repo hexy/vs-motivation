@@ -2,7 +2,7 @@
   "name": "vs-motivation",
   "displayName": "VS Motivation",
   "description": "Devil May Cry-style typing rank feedback for VS Code.",
-  "version": "0.4.0",
+  "version": "0.5.0",
   "publisher": "vs-motivation",
   "repository": {
     "type": "git",
@@ -112,21 +112,15 @@
         },
         "vsMotivation.decay.tickInterval": {
           "type": "number",
-          "default": 1000,
+          "default": 500,
           "minimum": 100,
-          "description": "Interval (ms) between decay ticks."
+          "description": "Interval (ms) between decay ticks (smoother = lower)."
         },
-        "vsMotivation.decay.pointsPerTick": {
+        "vsMotivation.decay.ratePerSec": {
           "type": "number",
           "default": 1,
           "minimum": 0,
-          "description": "Points lost per decay tick."
-        },
-        "vsMotivation.decay.comboPerTick": {
-          "type": "number",
-          "default": 1,
-          "minimum": 0,
-          "description": "Combo lost per decay tick."
+          "description": "Base decay rate (pts/sec) at rank D. Scales up with higher ranks: Dx1, Cx2, Bx3, Ax4, Sx5, SSx6, SSSx7."
         }
       }
     }

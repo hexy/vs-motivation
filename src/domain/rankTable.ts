@@ -24,6 +24,11 @@ export function parseRankThresholds(raw: Record<string, number>): RankThreshold[
     .sort((a, b) => a.minPoints - b.minPoints);
 }
 
+export function getRankLevel(rank: StyleRank): number {
+  const idx = rankOrder.indexOf(rank);
+  return idx === -1 ? 0 : idx;
+}
+
 export function computeProgress(points: number, currentRank: StyleRank, table: RankThreshold[]): number {
   const idx = table.findIndex((t) => t.rank === currentRank);
   if (idx === -1 || idx >= table.length - 1) return 100;

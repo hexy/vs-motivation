@@ -145,11 +145,12 @@ describe("applyStyleAction", () => {
   });
 
   describe("applyDecay", () => {
+    // ratePerSec=1, tickInterval=500 => D(level1): 0.5 pt/tick, C(level2): 1 pt/tick, B(level3): 1.5 pt/tick
     const decayConfig: StyleEngineConfig = {
       pointsPerChar: 1,
       deletePenaltyPerChar: 2,
       maxPoints: 0,
-      decay: { enabled: true, idleDelay: 100, tickInterval: 50, pointsPerTick: 1, comboPerTick: 1 },
+      decay: { enabled: true, idleDelay: 100, tickInterval: 500, ratePerSec: 1 },
     };
 
     it("does not decay before idleDelay", () => {
@@ -158,23 +159,32 @@ describe("applyStyleAction", () => {
       expect(state).toEqual(start);
     });
 
-    it("decays points and combo after idleDelay", () => {
+    it("decays faster at higher ranks (B=level3, 1.5 pt/tick)", () => {
       const start = { points: 100, rank: "B" as const, combo: 5, lastActionAt: 0 };
-      const state = applyDecay(start, decayConfig, 250);
-      expect(state.points).toBe(97);
-      expect(state.combo).toBe(2);
+      const state = applyDecay(start, decayConfig, 1100);
+      // idle=1100, ticks=(1100-100)/500=2, decayPerTick=1*3*0.5=1.5, lost=3
+      expect(state.points).toBeCloseTo(97);
+      expect(state.combo).toBeCloseTo(2);
+    });
+
+    it("decays slowly at rank D (level1, 0.5 pt/tick)", () => {
+      const start = { points: 100, rank: "D" as const, combo: 5, lastActionAt: 0 };
+      const state = applyDecay(start, decayConfig, 1100);
+      // idle=1100, ticks=(1100-100)/500=2, decayPerTick=1*1*0.5=0.5, lost=1
+      expect(state.points).toBeCloseTo(99);
+      expect(state.combo).toBeCloseTo(4);
     });
 
     it("does not go below 0", () => {
-      const start = { points: 1, rank: "D" as const, combo: 0, lastActionAt: 0 };
-      const state = applyDecay(start, decayConfig, 500);
+      const start = { points: 0.3, rank: "D" as const, combo: 0, lastActionAt: 0 };
+      const state = applyDecay(start, decayConfig, 5000);
       expect(state.points).toBe(0);
       expect(state.combo).toBe(0);
     });
 
     it("preserves lastActionAt so decay accumulates", () => {
       const start = { points: 100, rank: "B" as const, combo: 5, lastActionAt: 0 };
-      const state = applyDecay(start, decayConfig, 300);
+      const state = applyDecay(start, decayConfig, 600);
       expect(state.lastActionAt).toBe(0);
     });
 
@@ -194,12 +204,19 @@ describe("applyStyleAction", () => {
 
     it("recalculates rank when points drop below threshold", () => {
       const start = { points: 55, rank: "C" as const, combo: 3, lastActionAt: 0 };
-      const state = applyDecay(start, decayConfig, 200);
-      expect(state.points).toBe(53);
+      // C=level2: 1*2*0.5=1 pt/tick
+      const state = applyDecay(start, decayConfig, 600);
+      // idle=600, ticks=(600-100)/500=1, lost=1
+      expect(state.points).toBeCloseTo(54);
       expect(state.rank).toBe("C");
-      const state2 = applyDecay(start, decayConfig, 600);
-      expect(state2.points).toBe(45);
-      expect(state2.rank).toBe("D");
+      const state2 = applyDecay(start, decayConfig, 2600);
+      // idle=2600, ticks=(2600-100)/500=5, lost=5
+      expect(state2.points).toBeCloseTo(50);
+      expect(state2.rank).toBe("C");
+      const state3 = applyDecay(start, decayConfig, 3100);
+      // idle=3100, ticks=(3100-100)/500=6, lost=6
+      expect(state3.points).toBeCloseTo(49);
+      expect(state3.rank).toBe("D");
     });
   });
 });

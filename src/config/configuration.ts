@@ -16,9 +16,8 @@ function readDecayConfig(config: vscode.WorkspaceConfiguration): DecayConfig {
   return {
     enabled: config.get("decay.enabled", false),
     idleDelay: config.get("decay.idleDelay", 5000),
-    tickInterval: config.get("decay.tickInterval", 1000),
-    pointsPerTick: config.get("decay.pointsPerTick", 1),
-    comboPerTick: config.get("decay.comboPerTick", 1),
+    tickInterval: config.get("decay.tickInterval", 500),
+    ratePerSec: config.get("decay.ratePerSec", 1),
   };
 }
 

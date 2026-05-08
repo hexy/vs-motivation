@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { rankForPoints, defaultRankTable, parseRankThresholds, computeProgress, type StyleRank } from "../domain/rankTable";
+import { rankForPoints, defaultRankTable, parseRankThresholds, computeProgress, getRankLevel, type StyleRank } from "../domain/rankTable";
 
 describe("rankForPoints with default table", () => {
   it.each(defaultRankTable)("returns $rank for $minPoints points", ({ rank, minPoints }: { rank: StyleRank; minPoints: number }) => {
@@ -104,4 +104,14 @@ describe("computeProgress", () => {
   it("clamps above 100", () => {
     expect(computeProgress(200, "C", table)).toBe(100);
   });
+});
+
+describe("getRankLevel", () => {
+  it("returns 0 for D", () => expect(getRankLevel("D")).toBe(0));
+  it("returns 1 for C", () => expect(getRankLevel("C")).toBe(1));
+  it("returns 2 for B", () => expect(getRankLevel("B")).toBe(2));
+  it("returns 3 for A", () => expect(getRankLevel("A")).toBe(3));
+  it("returns 4 for S", () => expect(getRankLevel("S")).toBe(4));
+  it("returns 5 for SS", () => expect(getRankLevel("SS")).toBe(5));
+  it("returns 6 for SSS", () => expect(getRankLevel("SSS")).toBe(6));
 });

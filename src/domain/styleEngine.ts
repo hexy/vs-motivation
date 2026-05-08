@@ -1,4 +1,4 @@
-import { rankForPoints, defaultRankTable, type StyleRank, type RankThreshold } from "./rankTable";
+import { rankForPoints, defaultRankTable, getRankLevel, type StyleRank, type RankThreshold } from "./rankTable";
 
 export type StyleAction =
   | { type: "input"; charCount: number }
@@ -17,8 +17,7 @@ export interface DecayConfig {
   enabled: boolean;
   idleDelay: number;
   tickInterval: number;
-  pointsPerTick: number;
-  comboPerTick: number;
+  ratePerSec: number;
 }
 
 export interface StyleEngineConfig {
@@ -70,11 +69,14 @@ export function applyDecay(
   const idleTime = now - state.lastActionAt;
   if (idleTime < decay.idleDelay) return state;
 
-  const ticks = Math.floor((idleTime - decay.idleDelay) / decay.tickInterval);
+  const ticks = (idleTime - decay.idleDelay) / decay.tickInterval;
   if (ticks <= 0) return state;
 
-  const points = Math.max(0, state.points - ticks * decay.pointsPerTick);
-  const combo = Math.max(0, state.combo - ticks * decay.comboPerTick);
+  const level = getRankLevel(state.rank) + 1;
+  const decayPerTick = decay.ratePerSec * level * (decay.tickInterval / 1000);
+
+  const points = Math.max(0, state.points - ticks * decayPerTick);
+  const combo = Math.max(0, state.combo - ticks * decayPerTick);
 
   return {
     points,

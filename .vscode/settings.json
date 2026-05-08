@@ -9,9 +9,8 @@
   "vsMotivation.editorDecoration": true,
   "vsMotivation.decay.enabled": true,
   "vsMotivation.decay.idleDelay": 5000,
-  "vsMotivation.decay.tickInterval": 1000,
-  "vsMotivation.decay.pointsPerTick": 1,
-  "vsMotivation.decay.comboPerTick": 1,
+  "vsMotivation.decay.tickInterval": 500,
+  "vsMotivation.decay.ratePerSec": 1,
   "vsMotivation.rankThresholds": {
     "D": 0,
     "C": 50,
