@@ -2,7 +2,7 @@
   "name": "vs-motivation",
   "displayName": "VS Motivation",
   "description": "Devil May Cry-style typing rank feedback for VS Code.",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "publisher": "vs-motivation",
   "repository": {
     "type": "git",
@@ -79,6 +79,19 @@
           "default": 0,
           "minimum": 0,
           "description": "Maximum style points (0 = unlimited)."
+        },
+        "vsMotivation.rankThresholds": {
+          "type": "object",
+          "default": {
+            "D": 0,
+            "C": 50,
+            "B": 120,
+            "A": 250,
+            "S": 450,
+            "SS": 700,
+            "SSS": 1000
+          },
+          "description": "Points required for each style rank. Example: {\"D\":0,\"C\":50,\"B\":120,\"A\":250,\"S\":450,\"SS\":700,\"SSS\":1000}"
         }
       }
     }

@@ -99,6 +99,23 @@ describe("applyStyleAction", () => {
     });
   });
 
+  describe("custom rank thresholds", () => {
+    it("uses custom thresholds from config", () => {
+      const customConfig: StyleEngineConfig = {
+        pointsPerChar: 1,
+        deletePenaltyPerChar: 2,
+        maxPoints: 0,
+        rankThresholds: [
+          { rank: "D", minPoints: 0 },
+          { rank: "SSS", minPoints: 5 },
+        ],
+      };
+      const state = applyStyleAction(initialStyleState, { type: "input", charCount: 10 }, customConfig);
+      expect(state.rank).toBe("SSS");
+      expect(state.points).toBe(10);
+    });
+  });
+
   describe("maxPoints", () => {
     it("caps points at the configured maximum", () => {
       const capped: StyleEngineConfig = { pointsPerChar: 10, deletePenaltyPerChar: 2, maxPoints: 50 };

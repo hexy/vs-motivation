@@ -5,7 +5,7 @@ export interface RankThreshold {
   minPoints: number;
 }
 
-export const rankTable: RankThreshold[] = [
+export const defaultRankTable: RankThreshold[] = [
   { rank: "D", minPoints: 0 },
   { rank: "C", minPoints: 50 },
   { rank: "B", minPoints: 120 },
@@ -15,8 +15,17 @@ export const rankTable: RankThreshold[] = [
   { rank: "SSS", minPoints: 1000 }
 ];
 
-export function rankForPoints(points: number): StyleRank {
-  return rankTable.reduce<StyleRank>((current, threshold) => {
+const rankOrder: StyleRank[] = ["D", "C", "B", "A", "S", "SS", "SSS"];
+
+export function parseRankThresholds(raw: Record<string, number>): RankThreshold[] {
+  return rankOrder
+    .filter((r) => r in raw)
+    .map((rank) => ({ rank, minPoints: raw[rank] }))
+    .sort((a, b) => a.minPoints - b.minPoints);
+}
+
+export function rankForPoints(points: number, table: RankThreshold[] = defaultRankTable): StyleRank {
+  return table.reduce<StyleRank>((current, threshold) => {
     return points >= threshold.minPoints ? threshold.rank : current;
   }, "D");
 }

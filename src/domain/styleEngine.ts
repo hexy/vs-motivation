@@ -1,4 +1,4 @@
-import { rankForPoints, type StyleRank } from "./rankTable";
+import { rankForPoints, defaultRankTable, type StyleRank, type RankThreshold } from "./rankTable";
 
 export type StyleAction =
   | { type: "input"; charCount: number }
@@ -17,6 +17,7 @@ export interface StyleEngineConfig {
   pointsPerChar: number;
   deletePenaltyPerChar: number;
   maxPoints: number;
+  rankThresholds?: RankThreshold[];
 }
 
 export const initialStyleState: StyleState = {
@@ -39,10 +40,11 @@ export function applyStyleAction(
   const delta = getPointDelta(action, config);
   const rawPoints = Math.max(0, state.points + delta);
   const points = config.maxPoints > 0 ? Math.min(rawPoints, config.maxPoints) : rawPoints;
+  const table = config.rankThresholds ?? defaultRankTable;
 
   return {
     points,
-    rank: rankForPoints(points),
+    rank: rankForPoints(points, table),
     combo: action.type === "delete" ? 0 : state.combo + 1,
     lastActionAt: now
   };
