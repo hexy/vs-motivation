@@ -1,5 +1,7 @@
 # VS Motivation
 
+> **v0.5** — `main` (stable) · `develop` (integration) · See [CONTRIBUTING.md](CONTRIBUTING.md)
+
 VS Code extension that shows Devil May Cry-style typing rank feedback while you edit code. Type to raise your rank, delete to lose points.
 
 ## Features
